@@ -17,6 +17,6 @@ class ChangeRole
             abort_unless($admins->contains($actor->id) && ! $actor->is($target), 403);
 
             $target->forceFill(['role' => $role])->save();
-        }, 3);
+        }, 5);
     }
 }

@@ -29,7 +29,7 @@ class CommentController extends Controller
     /** Permalink: redirect to the page of the discussion that holds the comment. */
     public function show(Request $request, Comment $comment): RedirectResponse
     {
-        $staff = (bool) $request->user()?->isStaff();
+        $staff = (bool) $request->user()?->canModerate();
         $discussion = $comment->discussion()->withTrashed()->firstOrFail();
 
         Gate::authorize('view', $discussion);

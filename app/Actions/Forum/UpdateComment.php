@@ -27,6 +27,6 @@ class UpdateComment
             }
 
             return $locked;
-        }, 3);
+        }, 5);
     }
 }

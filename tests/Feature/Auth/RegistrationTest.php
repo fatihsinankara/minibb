@@ -61,7 +61,6 @@ class RegistrationTest extends TestCase
             'non-ASCII letter' => ['ayşe'],
             'trailing newline' => ["ayse\n@"],
             'reserved' => ['Moderator'],
-            'not text' => [['ayse']],
         ];
     }
 

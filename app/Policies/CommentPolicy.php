@@ -27,7 +27,7 @@ class CommentPolicy
 
     public function update(User $user, Comment $comment): Response
     {
-        if (! $user->isStaff()) {
+        if (! $user->canModerate()) {
             $discussion = $this->discussion($comment);
 
             if ($discussion->trashed()) {
@@ -48,7 +48,7 @@ class CommentPolicy
 
     public function delete(User $user, Comment $comment): Response
     {
-        if (! $user->isStaff()) {
+        if (! $user->canModerate()) {
             $discussion = $this->discussion($comment);
 
             if ($discussion->trashed()) {

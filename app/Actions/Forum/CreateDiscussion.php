@@ -24,6 +24,6 @@ class CreateDiscussion
             DB::afterCommit(fn () => $this->notify->handle($user, $discussion));
 
             return $discussion;
-        }, 3);
+        }, 5);
     }
 }

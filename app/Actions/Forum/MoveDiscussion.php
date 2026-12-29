@@ -26,6 +26,6 @@ class MoveDiscussion
             }
 
             $locked->forceFill(['category_id' => $category->id])->save();
-        }, 3);
+        }, 5);
     }
 }

@@ -64,7 +64,11 @@ class DiscussionController extends Controller
         Gate::authorize('view', $discussion);
 
         if ($slug !== $discussion->slug) {
-            return redirect()->route('discussions.show', [$discussion, $discussion->slug, ...$request->query()], 301);
+            // The query string is appended, not passed to route(), where its keys could replace route parameters.
+            // Temporary: a title changed and changed back must not loop in browser caches.
+            $query = $request->getQueryString();
+
+            return redirect()->to($discussion->url().($query === null ? '' : "?{$query}"), 302);
         }
 
         $user = $request->user();
@@ -79,7 +83,7 @@ class DiscussionController extends Controller
 
         /** @var LengthAwarePaginator<int, Comment> $comments */
         $comments = $discussion->comments()
-            ->when($user?->isStaff(), fn ($query) => $query->withTrashed())
+            ->when($user?->canModerate(), fn ($query) => $query->withTrashed())
             ->with('user')
             ->withExists(['thanks as is_thanked' => $mine])
             ->orderBy('id')
@@ -126,7 +130,13 @@ class DiscussionController extends Controller
 
     public function readAll(Request $request): RedirectResponse
     {
-        $request->user()->forceFill(['all_read_at' => now()])->save();
+        $user = $request->user();
+        $user->forceFill(['all_read_at' => now()])->save();
+
+        // Without this, the next comment on a discussion read earlier would count everything before it too.
+        DB::update('update discussion_reads set read_comments_count =
+            (select comments_count from discussions where discussions.id = discussion_reads.discussion_id)
+            where user_id = ?', [$user->id]);
 
         return back()->with('status', __('forum.all_read'));
     }

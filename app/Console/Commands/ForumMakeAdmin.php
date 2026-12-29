@@ -22,6 +22,13 @@ class ForumMakeAdmin extends Command
             return self::FAILURE;
         }
 
+        // Admins cannot be banned, so this would make the ban permanent protection.
+        if ($user->isBanned()) {
+            $this->error("{$user->username} is banned. Lift the ban before making this account an admin.");
+
+            return self::FAILURE;
+        }
+
         $user->forceFill(['role' => Role::Admin])->save();
         $this->info("{$user->username} is now an admin.");
 

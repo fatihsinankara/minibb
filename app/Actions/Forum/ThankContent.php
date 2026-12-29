@@ -34,7 +34,7 @@ class ThankContent
             }
 
             return $locked->thanks_count + $added;
-        }, 3);
+        }, 5);
     }
 
     /** The id is derived from who thanked what, so thanking again never notifies twice. */

@@ -42,7 +42,7 @@ class DraftController extends Controller
             $draft->user()->associate($user)->save();
 
             return $draft;
-        }, 3);
+        }, 5);
 
         return $this->done($request, $draft, 201);
     }

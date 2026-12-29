@@ -27,10 +27,9 @@ class LayoutData
     {
         return self::remember('unread_conversations', fn () => $user->conversations()
             ->wherePivotNull('left_at')
-            ->whereNotNull('conversations.last_message_at')
-            ->where(fn (Builder $query) => $query
-                ->whereNull('conversation_user.last_read_at')
-                ->orWhereColumn('conversations.last_message_at', '>', 'conversation_user.last_read_at'))
+            // By message id: timestamps of the same second cannot tell what came after the last visit.
+            ->whereHas('messages', fn (Builder $query) => $query
+                ->whereRaw('messages.id > coalesce(conversation_user.last_read_message_id, 0)'))
             ->count());
     }
 

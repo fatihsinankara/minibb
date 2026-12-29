@@ -19,7 +19,7 @@ class Conversation extends Model
     /** @return BelongsToMany<User, $this> */
     public function participants(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->withPivot(['last_read_at', 'left_at'])->withTimestamps();
+        return $this->belongsToMany(User::class)->withPivot(['last_read_at', 'last_read_message_id', 'left_at'])->withTimestamps();
     }
 
     /** @return HasMany<Message, $this> */

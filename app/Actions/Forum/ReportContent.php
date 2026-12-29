@@ -23,6 +23,6 @@ class ReportContent
             }
 
             return $content->reports()->create(['user_id' => $user->id, 'reason' => $reason]);
-        }, 3);
+        }, 5);
     }
 }

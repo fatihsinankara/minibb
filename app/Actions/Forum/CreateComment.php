@@ -37,6 +37,6 @@ class CreateComment
             DB::afterCommit(fn () => $this->notify->handle($user, $locked, $comment));
 
             return $comment->setRelation('discussion', $locked);
-        }, 3);
+        }, 5);
     }
 }

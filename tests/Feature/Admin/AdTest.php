@@ -35,6 +35,12 @@ class AdTest extends ForumTestCase
         $this->assertDatabaseCount('ads', 0);
     }
 
+    public function test_dates_must_fit_a_timestamp_column(): void
+    {
+        $this->post('/yonetim/reklamlar', ['starts_at' => '2038-01-01 00:00', 'ends_at' => '2040-05-05 00:00'])
+            ->assertSessionHasErrors(['starts_at', 'ends_at']);
+    }
+
     public function test_old_files_are_deleted(): void
     {
         $data = ['name' => 'Sponsor', 'placement' => 'footer', 'url' => 'https://example.com', 'is_active' => '1'];

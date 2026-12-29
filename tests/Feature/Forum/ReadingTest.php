@@ -71,8 +71,8 @@ class ReadingTest extends ForumTestCase
     {
         $discussion = $this->discussion();
 
-        $this->get("/konu/{$discussion->id}")->assertStatus(301)->assertRedirect($discussion->url());
-        $this->get("/konu/{$discussion->id}/yanlis?page=2")->assertStatus(301)->assertRedirect($discussion->url().'?page=2');
+        $this->get("/konu/{$discussion->id}")->assertStatus(302)->assertRedirect($discussion->url());
+        $this->get("/konu/{$discussion->id}/yanlis?page=2")->assertStatus(302)->assertRedirect($discussion->url().'?page=2');
     }
 
     public function test_comment_permalink_and_deleted_content(): void

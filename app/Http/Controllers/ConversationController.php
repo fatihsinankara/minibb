@@ -28,12 +28,11 @@ class ConversationController extends Controller
             ->paginate(20);
 
         $conversations->getCollection()->each(function (Conversation $conversation) use ($user): void {
-            $readAt = $conversation->pivot->last_read_at;
             $body = html_entity_decode(strip_tags($conversation->latestMessage?->body_html ?? ''), ENT_QUOTES | ENT_HTML5);
 
             $conversation->setRelation('other', $conversation->participants->first(fn ($participant) => ! $participant->is($user)));
             $conversation->setAttribute('excerpt', Str::limit(Str::squish($body), 100));
-            $conversation->setAttribute('unread', $readAt === null || $conversation->last_message_at->gt($readAt));
+            $conversation->setAttribute('unread', (int) $conversation->latestMessage?->id > (int) $conversation->pivot->last_read_message_id);
         });
 
         return view('conversations.index', ['conversations' => $conversations]);
@@ -59,13 +58,15 @@ class ConversationController extends Controller
         Gate::authorize('view', $conversation);
 
         $user = $request->user();
+        // Read before the messages, so one arriving meanwhile stays unread.
+        $lastMessageId = $conversation->messages()->max('id');
         $lastPage = max(1, (int) ceil($conversation->messages()->count() / self::MESSAGES_PER_PAGE));
         $page = $request->integer('page') ?: $lastPage;
 
         $messages = $conversation->messages()->with('user')->orderBy('id')
             ->paginate(self::MESSAGES_PER_PAGE, ['*'], 'page', $page);
 
-        $conversation->participants()->updateExistingPivot($user->id, ['last_read_at' => now()]);
+        $conversation->participants()->updateExistingPivot($user->id, ['last_read_at' => now(), 'last_read_message_id' => $lastMessageId]);
 
         return view('conversations.show', [
             'conversation' => $conversation,

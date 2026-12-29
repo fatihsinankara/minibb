@@ -27,6 +27,6 @@ class UnthankContent
             }
 
             return $locked->thanks_count - $removed;
-        }, 3);
+        }, 5);
     }
 }

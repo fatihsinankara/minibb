@@ -26,6 +26,6 @@ class UpdateDiscussion
             }
 
             return $locked;
-        }, 3);
+        }, 5);
     }
 }

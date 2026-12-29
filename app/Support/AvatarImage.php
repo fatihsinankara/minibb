@@ -28,7 +28,6 @@ class AvatarImage
             return null;
         }
 
-        $source = self::upright($source, $file);
         $side = min(imagesx($source), imagesy($source));
 
         $square = imagecreatetruecolor(self::SIZE, self::SIZE);
@@ -39,6 +38,10 @@ class AvatarImage
             intdiv(imagesx($source) - $side, 2), intdiv(imagesy($source) - $side, 2),
             self::SIZE, self::SIZE, $side, $side,
         );
+
+        // Rotating the finished square gives the same picture without a second full-size copy.
+        $square = self::upright($square, $file);
+        imagesavealpha($square, true);
 
         ob_start();
         imagewebp($square, null, 85);
@@ -57,11 +60,22 @@ class AvatarImage
 
         $exif = @exif_read_data($file->getRealPath());
 
-        return match ($exif['Orientation'] ?? 1) {
-            3 => imagerotate($image, 180, 0),
-            6 => imagerotate($image, -90, 0),
-            8 => imagerotate($image, 90, 0),
-            default => $image,
+        $orientation = (int) ($exif['Orientation'] ?? 1);
+
+        // 2, 4, 5 and 7 are mirrored; the rest of each is a plain rotation.
+        if (in_array($orientation, [2, 5, 7], true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        } elseif ($orientation === 4) {
+            imageflip($image, IMG_FLIP_VERTICAL);
+        }
+
+        $angle = match ($orientation) {
+            3 => 180,
+            6, 7 => -90,
+            5, 8 => 90,
+            default => 0,
         };
+
+        return $angle === 0 ? $image : imagerotate($image, $angle, 0);
     }
 }

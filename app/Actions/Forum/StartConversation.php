@@ -14,11 +14,11 @@ class StartConversation
             $now = now();
 
             $conversation = Conversation::create(['subject' => $subject, 'last_message_at' => $now]);
-            $conversation->participants()->attach($sender->id, ['last_read_at' => $now]);
+            $message = $conversation->messages()->create(['user_id' => $sender->id, 'body' => $body]);
+            $conversation->participants()->attach($sender->id, ['last_read_at' => $now, 'last_read_message_id' => $message->id]);
             $conversation->participants()->attach($recipient->id);
-            $conversation->messages()->create(['user_id' => $sender->id, 'body' => $body]);
 
             return $conversation;
-        }, 3);
+        }, 5);
     }
 }

@@ -50,6 +50,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role !== Role::Member;
     }
 
+    /** Staff powers, seeing deleted content included, need an account in good standing. */
+    public function canModerate(): bool
+    {
+        return $this->isStaff() && $this->canParticipate();
+    }
+
     public function isBanned(): bool
     {
         return $this->banned_at !== null;
@@ -94,7 +100,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @return BelongsToMany<Conversation, $this> */
     public function conversations(): BelongsToMany
     {
-        return $this->belongsToMany(Conversation::class)->withPivot(['last_read_at', 'left_at'])->withTimestamps();
+        return $this->belongsToMany(Conversation::class)->withPivot(['last_read_at', 'last_read_message_id', 'left_at'])->withTimestamps();
     }
 
     /**

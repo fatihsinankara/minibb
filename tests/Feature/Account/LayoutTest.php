@@ -36,7 +36,10 @@ class LayoutTest extends TestCase
         $user = User::factory()->create()->fresh();
         $attach = function (?string $message, ?string $read, ?string $left = null) use ($user): void {
             $conversation = Conversation::forceCreate(['subject' => 'Selam', 'last_message_at' => $message]);
-            $conversation->participants()->attach($user, ['last_read_at' => $read, 'left_at' => $left]);
+            $messageId = $conversation->messages()->create(['user_id' => $user->id, 'body' => 'Selam'])->id;
+            // Whether the latest message was seen is what counts, not the clock.
+            $seen = $read !== null && $read > $message ? $messageId : null;
+            $conversation->participants()->attach($user, ['last_read_at' => $read, 'last_read_message_id' => $seen, 'left_at' => $left]);
         };
 
         $attach('2026-01-02 10:00:00', '2026-01-01 10:00:00');

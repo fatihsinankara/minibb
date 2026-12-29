@@ -32,6 +32,21 @@ class MessageTest extends ForumTestCase
         return Conversation::latest('id')->firstOrFail();
     }
 
+    public function test_a_reply_in_the_same_second_as_the_last_visit_is_unread(): void
+    {
+        $this->freezeSecond();
+        $conversation = $this->start();
+        $this->actingAs($this->bob)->get("/mesajlar/{$conversation->id}")->assertOk();
+        $this->assertSame(0, LayoutData::unreadConversations($this->bob->fresh()));
+
+        app('request')->attributes->remove('layout.unread_conversations');
+        $this->actingAs($this->alice)->post("/mesajlar/{$conversation->id}", ['body' => 'Orada mısın?'])->assertRedirect();
+
+        $this->actingAs($this->bob)->get('/mesajlar')->assertViewHas('conversations', fn ($conversations) => $conversations->first()->unread);
+        app('request')->attributes->remove('layout.unread_conversations');
+        $this->assertSame(1, LayoutData::unreadConversations($this->bob->fresh()));
+    }
+
     public function test_start_read_and_reply(): void
     {
         $conversation = $this->start();

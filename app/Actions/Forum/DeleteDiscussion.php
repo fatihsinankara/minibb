@@ -34,6 +34,6 @@ class DeleteDiscussion
                     'thanks_received_count' => (int) $row->thanks,
                 ]);
             }
-        }, 3);
+        }, 5);
     }
 }

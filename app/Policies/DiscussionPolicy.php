@@ -11,7 +11,7 @@ class DiscussionPolicy
 {
     public function view(?User $user, Discussion $discussion): Response
     {
-        return ! $discussion->trashed() || $user?->isStaff() ? Response::allow() : Response::denyAsNotFound();
+        return ! $discussion->trashed() || $user?->canModerate() ? Response::allow() : Response::denyAsNotFound();
     }
 
     public function create(User $user, ?Category $category = null): Response
@@ -26,7 +26,7 @@ class DiscussionPolicy
     public function reply(User $user, Discussion $discussion): Response
     {
         if ($discussion->trashed()) {
-            return $user->isStaff() ? Response::deny() : Response::denyAsNotFound();
+            return $user->canModerate() ? Response::deny() : Response::denyAsNotFound();
         }
 
         if ($discussion->isLocked() && ! $user->isStaff()) {

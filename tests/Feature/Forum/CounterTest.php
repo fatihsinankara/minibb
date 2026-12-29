@@ -88,6 +88,16 @@ class CounterTest extends ForumTestCase
         $this->artisan('forum:make-admin', ['username' => 'yok'])->assertFailed();
     }
 
+    public function test_a_banned_user_cannot_be_made_admin(): void
+    {
+        $user = User::factory()->banned()->create();
+
+        $this->artisan('forum:make-admin', ['username' => $user->username])
+            ->expectsOutputToContain('is banned')
+            ->assertFailed();
+        $this->assertFalse($user->fresh()->isAdmin());
+    }
+
     public function test_seeders_add_demo_content_once(): void
     {
         $this->seed(CategorySeeder::class);

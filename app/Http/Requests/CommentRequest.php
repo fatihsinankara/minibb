@@ -32,8 +32,8 @@ class CommentRequest extends FormRequest
 
     protected function passedValidation(): void
     {
-        if (! $this->route('comment')) {
-            $this->throttle('comments', 10, 60);
-        }
+        $this->route('comment')
+            ? $this->throttle('edits', 20, 60)
+            : $this->throttle('comments', 10, 60);
     }
 }

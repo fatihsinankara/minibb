@@ -19,6 +19,6 @@ class LeaveConversation
             if (! $locked->participants()->wherePivotNull('left_at')->exists()) {
                 $locked->delete();
             }
-        }, 3);
+        }, 5);
     }
 }

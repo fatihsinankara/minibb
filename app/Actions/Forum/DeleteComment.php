@@ -31,6 +31,6 @@ class DeleteComment
                     'thanks_received_count' => $locked->thanks_count,
                 ]);
             }
-        }, 3);
+        }, 5);
     }
 }

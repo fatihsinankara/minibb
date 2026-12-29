@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Gate;
 
 class UpdateDiscussionRequest extends FormRequest
 {
+    use ThrottlesUser;
+
     public function authorize(): Response
     {
         return Gate::inspect('update', $this->route('discussion'));
@@ -26,5 +28,10 @@ class UpdateDiscussionRequest extends FormRequest
     public function attributes(): array
     {
         return ['title' => __('forum.title'), 'body' => __('forum.body')];
+    }
+
+    protected function passedValidation(): void
+    {
+        $this->throttle('edits', 20, 60);
     }
 }

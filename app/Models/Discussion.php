@@ -33,11 +33,17 @@ class Discussion extends Model
     {
         static::saving(function (Discussion $discussion): void {
             if ($discussion->isDirty('title')) {
-                $discussion->slug = Str::slug($discussion->title, '-', 'tr') ?: 'konu';
+                // Transliteration can make a slug far longer than the title; the column holds 180.
+                $slug = substr(Str::slug($discussion->title, '-', 'tr'), 0, 180);
+                $discussion->slug = rtrim($slug, '-') ?: 'konu';
             }
 
             if ($discussion->isDirty('body')) {
                 $discussion->body_html = Markdown::toHtml($discussion->body);
+            }
+
+            if ($discussion->isDirty('pinned_at')) {
+                $discussion->is_pinned = $discussion->pinned_at !== null;
             }
 
             $discussion->last_activity_at ??= now();
@@ -80,7 +86,7 @@ class Discussion extends Model
     #[Scope]
     protected function pinnedFirst(Builder $query): void
     {
-        $query->orderByRaw('case when discussions.pinned_at is null then 1 else 0 end')
+        $query->orderByDesc('discussions.is_pinned')
             ->orderByDesc('discussions.last_activity_at')
             ->orderByDesc('discussions.id');
     }
@@ -152,6 +158,7 @@ class Discussion extends Model
     protected function casts(): array
     {
         return [
+            'is_pinned' => 'boolean',
             'pinned_at' => 'datetime',
             'locked_at' => 'datetime',
             'last_activity_at' => 'datetime',

@@ -27,8 +27,9 @@ class AdRequest extends FormRequest
             'url' => ['required', 'string', 'url:http,https', 'max:2048'],
             'position' => ['required', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['boolean'],
-            'starts_at' => ['nullable', 'date'],
-            'ends_at' => ['nullable', 'date', Rule::when($this->filled('starts_at'), ['after:starts_at'])],
+            // TIMESTAMP columns end in January 2038.
+            'starts_at' => ['nullable', 'date', 'before:2038-01-01'],
+            'ends_at' => ['nullable', 'date', 'before:2038-01-01', Rule::when($this->filled('starts_at'), ['after:starts_at'])],
         ];
     }
 

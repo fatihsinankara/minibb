@@ -15,6 +15,13 @@ class SearchController extends Controller
     /** InnoDB's default innodb_ft_min_token_size: shorter words are not in the index. */
     private const MIN_INDEXED_LENGTH = 3;
 
+    /** InnoDB never indexes these, so a required full-text term made of one matches nothing. */
+    private const STOPWORDS = [
+        'a', 'about', 'an', 'are', 'as', 'at', 'be', 'by', 'com', 'de', 'en', 'for', 'from', 'how', 'i', 'in', 'is', 'it',
+        'la', 'of', 'on', 'or', 'that', 'the', 'this', 'to', 'was', 'what', 'when', 'where', 'who', 'will', 'with',
+        'und', 'www',
+    ];
+
     public function __invoke(Request $request): View
     {
         $query = trim($request->string('q')->toString());
@@ -52,7 +59,8 @@ class SearchController extends Controller
     private function matching(Builder $builder, array $columns, array $words): Builder
     {
         $fullText = in_array($builder->getModel()->getConnection()->getDriverName(), ['mysql', 'mariadb'], true);
-        $indexed = $fullText ? array_filter($words, fn (string $word) => mb_strlen($word) >= self::MIN_INDEXED_LENGTH) : [];
+        $indexed = $fullText ? array_filter($words, fn (string $word) => mb_strlen($word) >= self::MIN_INDEXED_LENGTH
+            && ! in_array(mb_strtolower($word), self::STOPWORDS, true)) : [];
 
         if ($indexed !== []) {
             $builder->whereFullText($columns, implode(' ', array_map(fn (string $word) => "+{$word}*", $indexed)), ['mode' => 'boolean']);
