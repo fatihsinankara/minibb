@@ -5,8 +5,9 @@ namespace Tests\Feature\Community;
 use App\Actions\Forum\DeleteDiscussion;
 use App\Models\Draft;
 use App\Models\User;
+use Tests\Feature\Forum\ForumTestCase;
 
-class LibraryTest extends CommunityTestCase
+class LibraryTest extends ForumTestCase
 {
     public function test_bookmarks(): void
     {

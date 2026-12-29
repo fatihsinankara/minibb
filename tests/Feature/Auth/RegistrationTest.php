@@ -39,6 +39,7 @@ class RegistrationTest extends TestCase
         $this->assertSame('ayse@example.com', $user->email);
         $this->assertSame(Role::Member, $user->role);
         $this->assertFalse($user->hasVerifiedEmail());
+        $this->assertNotNull($user->all_read_at);
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 

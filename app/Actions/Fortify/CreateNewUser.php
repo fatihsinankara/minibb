@@ -38,7 +38,11 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create($validated);
+        // Everything written before the account existed counts as read.
+        $user = (new User($validated))->forceFill(['all_read_at' => now()]);
+        $user->save();
+
+        return $user;
     }
 
     private function availableUsername(string $attribute, string $value, Closure $fail): void

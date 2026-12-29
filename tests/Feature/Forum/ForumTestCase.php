@@ -10,7 +10,6 @@ use App\Models\Discussion;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\View;
 use Tests\TestCase;
 
 abstract class ForumTestCase extends TestCase
@@ -21,8 +20,6 @@ abstract class ForumTestCase extends TestCase
     {
         parent::setUp();
 
-        // Lowest priority: empty stubs stand in only for views that do not exist yet.
-        View::addLocation(__DIR__.'/views');
         $this->withoutVite();
     }
 

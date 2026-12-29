@@ -35,5 +35,7 @@
         @endforeach
     </nav>
 
+    {{ $slot }}
+
     <x-ad-slot placement="sidebar" />
 </aside>

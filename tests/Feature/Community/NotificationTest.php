@@ -8,8 +8,9 @@ use App\Models\Discussion;
 use App\Models\User;
 use App\Support\Markdown;
 use Illuminate\Support\Facades\DB;
+use Tests\Feature\Forum\ForumTestCase;
 
-class NotificationTest extends CommunityTestCase
+class NotificationTest extends ForumTestCase
 {
     private function reply(Discussion $discussion, User $user, string $body): void
     {

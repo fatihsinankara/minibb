@@ -9,8 +9,9 @@ use App\Actions\Forum\RestoreDiscussion;
 use App\Actions\Forum\ThankContent;
 use App\Actions\Forum\UnthankContent;
 use App\Models\User;
+use Tests\Feature\Forum\ForumTestCase;
 
-class ThankTest extends CommunityTestCase
+class ThankTest extends ForumTestCase
 {
     public function test_thanks_are_idempotent_and_follow_deletion(): void
     {

@@ -24,7 +24,7 @@
             </main>
 
             @if ($sidebar)
-                <x-sidebar />
+                <x-sidebar>{{ $aside ?? '' }}</x-sidebar>
             @endif
         </div>
     </div>

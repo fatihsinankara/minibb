@@ -1,3 +1,5 @@
+import request from './request';
+
 /** Number of `char` right before (step -1) or from (step 1) a position. */
 function runLength(text, position, char, step) {
     let length = 0;
@@ -156,21 +158,7 @@ export default ({ previewUrl, texts }) => ({
         this.loading = true;
 
         try {
-            const response = await fetch(previewUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                },
-                body: JSON.stringify({ body: this.field.value }),
-            });
-
-            if (!response.ok) {
-                throw new Error(`Preview failed with ${response.status}`);
-            }
-
-            this.html = (await response.json()).html;
+            this.html = (await request(previewUrl, 'POST', { body: this.field.value })).html;
             this.message = '';
         } catch {
             this.message = texts.failed;

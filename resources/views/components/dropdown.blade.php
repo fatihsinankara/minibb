@@ -8,7 +8,7 @@
             <x-tabler-dots class="size-5" />
         @endempty
     </summary>
-    <div class="absolute right-0 z-10 mt-1 min-w-44 rounded border border-line-strong bg-surface py-1">
+    <div class="absolute right-0 z-10 mt-1 min-w-44 rounded border border-line-strong bg-surface py-1 text-ink">
         {{ $slot }}
     </div>
 </details>
