@@ -3,13 +3,18 @@
 namespace App\Models;
 
 use App\Support\Markdown;
+use Database\Factories\MessageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['user_id', 'body'])]
 class Message extends Model
 {
+    /** @use HasFactory<MessageFactory> */
+    use HasFactory;
+
     protected static function booted(): void
     {
         static::saving(function (Message $message): void {

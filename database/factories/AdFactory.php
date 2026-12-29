@@ -19,6 +19,8 @@ class AdFactory extends Factory
             'placement' => AdPlacement::Sidebar,
             'image_path' => 'ads/example.png',
             'url' => fake()->url(),
+            'position' => 0,
+            'is_active' => true,
         ];
     }
 }

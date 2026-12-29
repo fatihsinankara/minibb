@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Support\Markdown;
 use Database\Factories\DiscussionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +21,14 @@ class Discussion extends Model
     /** @use HasFactory<DiscussionFactory> */
     use HasFactory, SoftDeletes;
 
+    public const COMMENTS_PER_PAGE = 20;
+
+    /** Columns a list row needs: everything but body and body_html. */
+    public const LIST_COLUMNS = [
+        'id', 'category_id', 'user_id', 'title', 'slug', 'pinned_at', 'locked_at', 'views_count', 'comments_count',
+        'thanks_count', 'last_commenter_id', 'last_activity_at', 'edited_at', 'created_at', 'updated_at', 'deleted_at',
+    ];
+
     protected static function booted(): void
     {
         static::saving(function (Discussion $discussion): void {
@@ -32,6 +42,47 @@ class Discussion extends Model
 
             $discussion->last_activity_at ??= now();
         });
+    }
+
+    /**
+     * Rows for a discussion list, with `unread_count` and `is_new` for the given user.
+     * A never-opened discussion is "new"; anything not active since `all_read_at` is read.
+     *
+     * @param  Builder<Discussion>  $query
+     */
+    #[Scope]
+    protected function forListing(Builder $query, ?User $user): void
+    {
+        $query->select(array_map(fn (string $column) => "discussions.{$column}", self::LIST_COLUMNS))
+            ->with(['user', 'lastCommenter', 'category']);
+
+        if ($user === null) {
+            $query->selectRaw('0 as unread_count, 0 as is_new');
+
+            return;
+        }
+
+        $since = $user->all_read_at?->format('Y-m-d H:i:s') ?? '1970-01-01 00:00:00';
+
+        $query->leftJoin('discussion_reads as dr', fn ($join) => $join
+            ->on('dr.discussion_id', '=', 'discussions.id')
+            ->where('dr.user_id', $user->id))
+            ->selectRaw(
+                'case when discussions.last_activity_at > ? and dr.id is not null'
+                .' and discussions.comments_count > dr.read_comments_count'
+                .' then discussions.comments_count - dr.read_comments_count else 0 end as unread_count',
+                [$since],
+            )
+            ->selectRaw('case when discussions.last_activity_at > ? and dr.id is null then 1 else 0 end as is_new', [$since]);
+    }
+
+    /** @param  Builder<Discussion>  $query */
+    #[Scope]
+    protected function pinnedFirst(Builder $query): void
+    {
+        $query->orderByRaw('case when discussions.pinned_at is null then 1 else 0 end')
+            ->orderByDesc('discussions.last_activity_at')
+            ->orderByDesc('discussions.id');
     }
 
     public function url(): string
@@ -105,6 +156,8 @@ class Discussion extends Model
             'locked_at' => 'datetime',
             'last_activity_at' => 'datetime',
             'edited_at' => 'datetime',
+            'unread_count' => 'integer',
+            'is_new' => 'boolean',
         ];
     }
 }

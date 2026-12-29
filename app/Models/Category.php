@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,24 @@ class Category extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Top categories with children, for the category picker. Children the user may not post in are removed;
+     * a staff-only parent stays (as a heading) only while it still has an allowed child.
+     *
+     * @return Collection<int, Category>
+     */
+    public static function tree(User $user): Collection
+    {
+        $staff = $user->isStaff();
+
+        return self::whereNull('parent_id')
+            ->orderBy('position')
+            ->with(['children' => fn ($query) => $query->when(! $staff, fn ($query) => $query->where('is_staff_only', false))])
+            ->get()
+            ->filter(fn (self $category) => $staff || ! $category->is_staff_only || $category->children->isNotEmpty())
+            ->values();
     }
 
     /** @return BelongsTo<Category, $this> */

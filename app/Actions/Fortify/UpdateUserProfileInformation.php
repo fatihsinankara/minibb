@@ -3,8 +3,8 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
@@ -14,48 +14,40 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     /**
      * Validate and update the given user's profile information.
      *
-     * @param  array<string, string>  $input
+     * A new address needs the current password, because it can be used to take over the account.
+     *
+     * @param  array<string, mixed>  $input
      *
      * @throws ValidationException
      */
     public function update(User $user, array $input): void
     {
-        Validator::make($input, [
-            'name' => ['required', 'string', 'max:255'],
+        if (is_string($input['email'] ?? null)) {
+            $input['email'] = Str::lower($input['email']);
+        }
 
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique('users')->ignore($user->id),
-            ],
+        $emailChanges = ($input['email'] ?? null) !== $user->email;
+
+        $validated = Validator::make($input, [
+            'email' => ['bail', 'required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'bio' => ['nullable', 'string', 'max:500'],
+            'current_password' => $emailChanges ? ['required', 'string', 'current_password:web'] : ['exclude'],
         ])->validateWithBag('updateProfileInformation');
 
-        if ($input['email'] !== $user->email &&
-            $user instanceof MustVerifyEmail) {
-            $this->updateVerifiedUser($user, $input);
-        } else {
-            $user->forceFill([
-                'name' => $input['name'],
-                'email' => $input['email'],
-            ])->save();
+        $user->email = $validated['email'];
+
+        if (! $user->isBanned() && array_key_exists('bio', $validated)) {
+            $user->bio = $validated['bio'];
         }
-    }
 
-    /**
-     * Update the given verified user's profile information.
-     *
-     * @param  array<string, string>  $input
-     */
-    protected function updateVerifiedUser(User $user, array $input): void
-    {
-        $user->forceFill([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'email_verified_at' => null,
-        ])->save();
+        if ($emailChanges) {
+            $user->email_verified_at = null;
+        }
 
-        $user->sendEmailVerificationNotification();
+        $user->save();
+
+        if ($emailChanges) {
+            $user->sendEmailVerificationNotification();
+        }
     }
 }

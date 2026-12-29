@@ -26,6 +26,12 @@ class User extends Authenticatable implements MustVerifyEmail
         'discussions_count' => 0,
         'comments_count' => 0,
         'thanks_received_count' => 0,
+        'bio' => null,
+        'avatar_path' => null,
+        'all_read_at' => null,
+        'last_active_at' => null,
+        'banned_at' => null,
+        'ban_reason' => null,
     ];
 
     public function getRouteKeyName(): string
