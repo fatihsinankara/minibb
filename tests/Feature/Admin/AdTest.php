@@ -6,8 +6,9 @@ use App\Models\Ad;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Tests\Feature\Forum\ForumTestCase;
 
-class AdTest extends AdminTestCase
+class AdTest extends ForumTestCase
 {
     protected function setUp(): void
     {
@@ -54,5 +55,17 @@ class AdTest extends AdminTestCase
         $this->delete("/yonetim/reklamlar/{$ad->id}")->assertRedirect();
         Storage::disk('public')->assertMissing($second);
         $this->assertModelMissing($ad);
+    }
+
+    public function test_schedule_round_trips_through_the_form(): void
+    {
+        $ad = Ad::factory()->create();
+
+        $this->put("/yonetim/reklamlar/{$ad->id}", [
+            'name' => 'Sponsor', 'placement' => 'footer', 'url' => 'https://example.com', 'starts_at' => '2027-01-02T10:00',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('2027-01-02 10:00:00', $ad->refresh()->starts_at->toDateTimeString());
+        $this->get("/yonetim/reklamlar/{$ad->id}/duzenle")->assertSee('2027-01-02T10:00');
     }
 }

@@ -4,8 +4,9 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Category;
 use App\Models\User;
+use Tests\Feature\Forum\ForumTestCase;
 
-class CategoryTest extends AdminTestCase
+class CategoryTest extends ForumTestCase
 {
     protected function setUp(): void
     {

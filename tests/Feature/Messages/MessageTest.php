@@ -6,7 +6,6 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
 use App\Support\LayoutData;
-use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Forum\ForumTestCase;
 
@@ -20,7 +19,6 @@ class MessageTest extends ForumTestCase
     {
         parent::setUp();
 
-        View::addLocation(__DIR__.'/views');
         $this->alice = User::factory()->create(['username' => 'alice']);
         $this->bob = User::factory()->create(['username' => 'bob']);
     }

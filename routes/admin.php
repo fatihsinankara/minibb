@@ -39,8 +39,8 @@ Route::prefix('yonetim')->name('admin.')->middleware(['auth', 'can:staff,'.User:
     Route::put('/uyeler/{user}/rol', [UserController::class, 'role'])->name('users.role');
     Route::delete('/uyeler/{user}/avatar', [UserController::class, 'removeAvatar'])->name('users.avatar.destroy');
 
-    Route::get('/bildirimler', [ReportController::class, 'index'])->name('reports.index');
-    Route::post('/bildirimler/{report}/coz', [ReportController::class, 'resolve'])->whereNumber('report')->name('reports.resolve');
+    Route::get('/sikayetler', [ReportController::class, 'index'])->name('reports.index');
+    Route::post('/sikayetler/{report}/coz', [ReportController::class, 'resolve'])->whereNumber('report')->name('reports.resolve');
 
     Route::controller(ModerationController::class)->group(function () {
         Route::post('/konu/{discussion}/sabitle', 'pin')->whereNumber('discussion')->withTrashed()->name('discussions.pin');

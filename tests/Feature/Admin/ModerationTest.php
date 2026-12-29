@@ -5,8 +5,9 @@ namespace Tests\Feature\Admin;
 use App\Models\Category;
 use App\Models\Report;
 use App\Models\User;
+use Tests\Feature\Forum\ForumTestCase;
 
-class ModerationTest extends AdminTestCase
+class ModerationTest extends ForumTestCase
 {
     private User $moderator;
 
@@ -54,14 +55,14 @@ class ModerationTest extends AdminTestCase
         $comment->delete();
         $discussion->delete();
 
-        $this->get('/yonetim/bildirimler')->assertViewHas('reports', fn ($reports) => $reports->count() === 2
+        $this->get('/yonetim/sikayetler')->assertViewHas('reports', fn ($reports) => $reports->count() === 2
             && $reports->every(fn (Report $report) => $report->reportable?->trashed()
                 && $report->reportable->user !== null && $report->url() !== null));
         $this->get('/yonetim')->assertViewHas('openReportsCount', 2);
 
-        $this->post("/yonetim/bildirimler/{$onComment->id}/coz")->assertRedirect();
+        $this->post("/yonetim/sikayetler/{$onComment->id}/coz")->assertRedirect();
         $this->assertSame($this->moderator->id, $onComment->refresh()->resolved_by);
-        $this->get('/yonetim/bildirimler')->assertViewHas('reports', fn ($reports) => $reports->modelKeys() === [$onDiscussion->id]);
-        $this->get('/yonetim/bildirimler?durum=cozulen')->assertViewHas('reports', fn ($reports) => $reports->modelKeys() === [$onComment->id]);
+        $this->get('/yonetim/sikayetler')->assertViewHas('reports', fn ($reports) => $reports->modelKeys() === [$onDiscussion->id]);
+        $this->get('/yonetim/sikayetler?durum=cozulen')->assertViewHas('reports', fn ($reports) => $reports->modelKeys() === [$onComment->id]);
     }
 }

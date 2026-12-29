@@ -6,6 +6,13 @@
       "runtimeExecutable": "php",
       "runtimeArgs": ["artisan", "serve", "--host=localhost", "--port=8123"],
       "port": 8123
+    },
+    {
+      "name": "minibb-review",
+      "runtimeExecutable": "php",
+      "runtimeArgs": ["artisan", "serve", "--host=127.0.0.1", "--port=8124"],
+      "port": 8124,
+      "url": "http://127.0.0.1:8124"
     }
   ]
 }

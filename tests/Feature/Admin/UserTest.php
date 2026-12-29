@@ -5,8 +5,9 @@ namespace Tests\Feature\Admin;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
+use Tests\Feature\Forum\ForumTestCase;
 
-class UserTest extends AdminTestCase
+class UserTest extends ForumTestCase
 {
     public function test_moderator_cannot_see_or_search_emails(): void
     {

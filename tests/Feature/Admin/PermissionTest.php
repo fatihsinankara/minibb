@@ -7,8 +7,9 @@ use App\Models\Category;
 use App\Models\Report;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Feature\Forum\ForumTestCase;
 
-class PermissionTest extends AdminTestCase
+class PermissionTest extends ForumTestCase
 {
     /** @return array<string, array{string|null, int, int}> actor, then status of staff pages and admin pages */
     public static function matrix(): array
@@ -40,7 +41,7 @@ class PermissionTest extends AdminTestCase
             });
         }
 
-        foreach (['/yonetim', '/yonetim/uyeler', "/yonetim/uyeler/{$target->username}/duzenle", '/yonetim/bildirimler'] as $url) {
+        foreach (['/yonetim', '/yonetim/uyeler', "/yonetim/uyeler/{$target->username}/duzenle", '/yonetim/sikayetler'] as $url) {
             $this->get($url)->assertStatus($staff);
         }
 
@@ -82,7 +83,7 @@ class PermissionTest extends AdminTestCase
         $this->put("$base/tasi", ['category_id' => $category->id])->assertStatus($allowed($staff));
         $this->post("$base/geri-al")->assertStatus($allowed($staff));
         $this->post("/yonetim/yorum/{$comment->id}/geri-al")->assertStatus($allowed($staff));
-        $this->post("/yonetim/bildirimler/{$report->id}/coz")->assertStatus($allowed($staff));
+        $this->post("/yonetim/sikayetler/{$report->id}/coz")->assertStatus($allowed($staff));
         $this->post("/yonetim/uyeler/{$target->username}/yasak", ['reason' => 'Spam'])->assertStatus($allowed($staff));
         $this->delete("/yonetim/uyeler/{$target->username}/yasak")->assertStatus($allowed($staff));
         $this->delete("/yonetim/uyeler/{$target->username}/avatar")->assertStatus($allowed($staff));
